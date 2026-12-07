@@ -115,6 +115,9 @@ namespace WinMonitor.UI
             _canvas.Children.Add(cell);
         }
 
+        /// <summary>Drawn over Mica Alt: no panel fill, translucent cards.</summary>
+        public bool OnMica { get; set; }
+
         private Border Box(Rect r, double radius, SolidColorBrush fill)
         {
             var b = new Border
@@ -138,7 +141,7 @@ namespace WinMonitor.UI
             _background.Width = w;
             _background.Height = h;
             _background.CornerRadius = new CornerRadius(Math.Max(0, T.Layout.CornerRadius));
-            _background.Background = Brush(T.Color.Background);
+            _background.Background = OnMica ? new SolidColorBrush(Microsoft.UI.Colors.Transparent) : Brush(T.Color.Background);   // Mica shows through
             Root.Width = _canvas.Width = w;
             Root.Height = _canvas.Height = h;
         }
@@ -240,7 +243,8 @@ namespace WinMonitor.UI
                 Place(Text(title, t.Font.Title, false, ThemeManager.ParseColor(t.Color.TextTitle)), tr, HorizontalAlignment.Left, VerticalAlignment.Center);
             }
 
-            var groupBg = Brush(t.Color.GroupBackground);
+            var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
+            var groupBg = OnMica ? new SolidColorBrush(Color.FromArgb(0x70, gb.R, gb.G, gb.B)) : Brush(t.Color.GroupBackground);   // translucent cards on Mica
             var primary = ThemeManager.ParseColor(t.Color.TextPrimary);
             var labelColor = Color.FromArgb(0xCC, primary.R, primary.G, primary.B);   // names a step quieter than values
             var barBg = Brush(t.Color.BarBackground);

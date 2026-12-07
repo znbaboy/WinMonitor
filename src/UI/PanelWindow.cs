@@ -1,3 +1,4 @@
+using Microsoft.UI.Composition.SystemBackdrops;
 using System;
 using System.Linq;
 using Microsoft.UI.Dispatching;
@@ -60,8 +61,7 @@ namespace WinMonitor.UI
             // tool window: no taskbar button
             long ex = Native.ExStyle(Hwnd);
             Native.SetExStyle(Hwnd, (ex | Native.WS_EX_TOOLWINDOW) & ~Native.WS_EX_APPWINDOW);
-            Native.SetCorners(Hwnd, 1 /* square: the panel draws its own rounded corners */);
-            SystemBackdrop = new TransparentBackdrop();
+            ApplyBackdrop();
 
             // input on the panel content
             View.Root.PointerPressed += OnPointerPressed;
@@ -82,7 +82,7 @@ namespace WinMonitor.UI
                         _widthPx = _heightPx = 0;
                         DpiChanged?.Invoke();
                         StripFrame();
-                        Native.SetCorners(Hwnd, 1);
+                        Corners();
                         // the panel was rescaled for the new monitor: put it back where it was saved
                         // (startup / display change) or at least keep it on screen
                         if (!_pressed)
@@ -122,6 +122,29 @@ namespace WinMonitor.UI
             _widthPx = w; _heightPx = h;
             AppWindow.Resize(new SizeInt32(w, h));
         }
+
+        private MicaAltBackdrop? _mica;
+
+        /// <summary>Mica Alt (Settings > Panel) or the see-through backdrop with the theme's own colour.</summary>
+        public void ApplyBackdrop()
+        {
+            bool mica = _cfg.MicaBackground && MicaController.IsSupported();
+            if (mica)
+            {
+                if (_mica == null) { _mica = new MicaAltBackdrop(); SystemBackdrop = _mica; }
+                _mica.SetDark(ThemeManager.IsDark(_cfg.Skin));
+            }
+            else if (_mica != null || SystemBackdrop == null)
+            {
+                _mica = null;
+                SystemBackdrop = new TransparentBackdrop();
+            }
+            View.OnMica = mica;
+            Corners();
+        }
+
+        // Mica fills the whole window, so Windows rounds it; the see-through panel draws its own corners
+        private void Corners() => Native.SetCorners(Hwnd, _mica != null ? 2 : 1);
 
         public void ApplyAttributes()
         {
@@ -211,7 +234,7 @@ namespace WinMonitor.UI
             else Native.ShowWindow(Hwnd, Native.SW_SHOWNOACTIVATE);
             HookFrame();
             StripFrame();
-            Native.SetCorners(Hwnd, 1);   // Windows can restore the frame when the window is first shown
+            Corners();   // Windows can restore the frame when the window is first shown
             RefreshTopMost(true);
         }
 

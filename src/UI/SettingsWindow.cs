@@ -85,7 +85,7 @@ namespace WinMonitor.UI
             (string Name, string Page)[] index =
             {
                 ("Theme", "Panel"), ("Theme editor", "Panel"), ("Width", "Panel"), ("Category spacing", "Panel"), ("Scale", "Panel"), ("Opacity", "Panel"),
-                ("Show category names", "Panel"), ("Monochrome emoji", "Panel"), ("Always on top", "Panel"), ("Keep on screen", "Panel"),
+                ("Show category names", "Panel"), ("Monochrome emoji", "Panel"), ("Mica background", "Panel"), ("Always on top", "Panel"), ("Keep on screen", "Panel"),
                 ("Click-through", "Panel"), ("Double-click", "Panel"), ("Hide panel", "Panel"), ("Devices", "Panel"),
                 ("Monitor items", "Items"), ("Rename a row", "Items"), ("Bars", "Items"), ("Categories", "Items"),
                 ("Temperature alert", "Alerts"), ("Battery alert", "Alerts"), ("Warning colours", "Alerts"), ("Colours", "Alerts"),
@@ -144,6 +144,8 @@ namespace WinMonitor.UI
                     i => { c.Opacity = opacities[i]; Save(); _app.ApplyWindowAttributes(); }, 120), null, "\uE706"),
                 Ui.Row(T("Menu.ShowTitle"), Ui.Toggle(c.ShowTitle, v => { c.ShowTitle = v; Save(); _app.ApplyThemeAndLayout(retainData: true); }),
                     "Category names above each group", "\uE8D2"),
+                Ui.Row("Mica background", Ui.Toggle(c.MicaBackground, v => { c.MicaBackground = v; Save(); _app.ApplyThemeAndLayout(retainData: true); }),
+                    "Panel tinted by your wallpaper (Mica Alt) instead of the theme's solid colour", "\uE81E"),
                 Ui.Row("Monochrome emoji", Ui.Toggle(c.MonochromeEmoji, v => { c.MonochromeEmoji = v; Save(); _app.ApplyThemeAndLayout(retainData: true); }),
                     "Category emojis in the text colour instead of full colour", "\uE76E"),
 

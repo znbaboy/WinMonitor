@@ -158,6 +158,7 @@ namespace WinMonitor.UI
 
         public void ApplyThemeAndLayout(bool retainData = false)
         {
+            Panel.ApplyBackdrop();
             Controller.ApplyTheme(retainData);
             Panel.ClampToScreen(false);
         }

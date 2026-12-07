@@ -54,7 +54,7 @@ namespace WinMonitor.UI
             Bar.Loaded += (_, _) => Title = _windowTitle;
             AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Tall;
 
-            if (MicaController.IsSupported()) SystemBackdrop = new MicaBackdrop();
+            if (MicaController.IsSupported()) SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };   // Mica Alt, like Wino Mail
             else Shell.Background = (Brush)Application.Current.Resources["SolidBackgroundFillColorBaseBrush"];
             Content = Shell;
 

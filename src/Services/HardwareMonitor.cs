@@ -301,7 +301,7 @@ namespace WinMonitor.Services
 
         private void InitializeAsync()
         {
-            Task.Run(async () =>
+            Task.Run(() =>
             {
                 _isOpening = true;
                 try

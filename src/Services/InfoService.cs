@@ -157,16 +157,6 @@ namespace WinMonitor.Services
         }
 
         /// <summary>
-        /// Sets any value from outside
-        /// </summary>
-        public void InjectValue(string key, string value)
-        {
-            if (string.IsNullOrEmpty(key)) return;
-            // Intern keys and values from external injections
-            SetData(UIUtils.Intern(key), value);
-        }
-
-        /// <summary>
         /// Sets the IP from outside (e.g. a cached value)
         /// </summary>
         public void InjectIP(string ip)
@@ -176,19 +166,6 @@ namespace WinMonitor.Services
             SetData(KEY_IP, ip);
             // If valid IP injected, switch to slow update immediately
             _currentInterval = INTERVAL_SLOW;
-        }
-
-        public void RemoveDataByPrefix(string prefix)
-        {
-            if (string.IsNullOrEmpty(prefix)) return;
-            lock (_lock)
-            {
-                var keysToRemove = _data.Keys.Where(k => k.StartsWith(prefix)).ToList();
-                foreach (var k in keysToRemove)
-                {
-                    _data.Remove(k);
-                }
-            }
         }
 
         /// <summary>

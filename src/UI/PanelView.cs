@@ -115,28 +115,28 @@ namespace WinMonitor.UI
             _canvas.Children.Add(cell);
         }
 
-        /// <summary>Drawn over Mica Alt: no panel fill, Windows 11 card surfaces and colours.</summary>
-        public bool OnMica { get; set; }
-        private MicaPalette? _mica;
+        /// <summary>Drawn over Acrylic or Mica Alt: no panel fill, Windows 11 card surfaces and colours.</summary>
+        public bool OnBackdrop { get; set; }
+        private FluentPalette? _fluent;
 
-        // safe bars use the Windows accent colour on Mica; warning and critical keep the theme's yellow and red
+        // normal bars use the Windows accent colour on Acrylic / Mica; warning and critical keep the theme's yellow and red
         private SolidColorBrush BarBrush(int state, Theme t) =>
-            _mica != null && state == MetricUtils.STATE_SAFE ? _mica.Accent : Brush(UIUtils.GetStateColor(state, t, false));
+            _fluent != null && state == MetricUtils.STATE_SAFE ? _fluent.Accent : Brush(UIUtils.GetStateColor(state, t, false));
 
-        /// <summary>Windows 11 Fluent colours for content on Mica (card fill and stroke, text, dividers, bar track, accent).</summary>
-        private sealed class MicaPalette
+        /// <summary>Windows 11 Fluent colours for content on Acrylic / Mica (card fill and stroke, text, dividers, bar track, accent).</summary>
+        private sealed class FluentPalette
         {
             public SolidColorBrush Card = null!, CardStroke = null!, Divider = null!, BarTrack = null!, Accent = null!;
             public Color TextPrimary, TextSecondary;
-            private static MicaPalette? _dark, _light;
+            private static FluentPalette? _dark, _light;
 
-            public static MicaPalette For(bool dark)
+            public static FluentPalette For(bool dark)
             {
                 var cached = dark ? _dark : _light;
                 var accent = AccentColor(dark);
                 if (cached != null && cached.Accent.Color == accent) return cached;
                 var p = dark
-                    ? new MicaPalette
+                    ? new FluentPalette
                     {
                         Card = new SolidColorBrush(Color.FromArgb(0x0D, 255, 255, 255)),
                         CardStroke = new SolidColorBrush(Color.FromArgb(0x19, 0, 0, 0)),
@@ -145,7 +145,7 @@ namespace WinMonitor.UI
                         TextPrimary = Color.FromArgb(0xFF, 255, 255, 255),
                         TextSecondary = Color.FromArgb(0xC8, 255, 255, 255),
                     }
-                    : new MicaPalette
+                    : new FluentPalette
                     {
                         Card = new SolidColorBrush(Color.FromArgb(0xB3, 255, 255, 255)),
                         CardStroke = new SolidColorBrush(Color.FromArgb(0x0F, 0, 0, 0)),
@@ -194,7 +194,7 @@ namespace WinMonitor.UI
             _background.Width = w;
             _background.Height = h;
             _background.CornerRadius = new CornerRadius(Math.Max(0, T.Layout.CornerRadius));
-            _background.Background = OnMica ? new SolidColorBrush(Microsoft.UI.Colors.Transparent) : Brush(T.Color.Background);   // Mica shows through
+            _background.Background = OnBackdrop ? new SolidColorBrush(Microsoft.UI.Colors.Transparent) : Brush(T.Color.Background);   // the backdrop shows through
             Root.Width = _canvas.Width = w;
             Root.Height = _canvas.Height = h;
         }
@@ -296,25 +296,25 @@ namespace WinMonitor.UI
             // colours: Windows 11 Fluent tokens on Mica / Acrylic, the theme's own colours on a solid panel
             var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
             bool darkTheme = (gb.R + gb.G + gb.B) / 3 < 128;
-            _mica = OnMica ? MicaPalette.For(darkTheme) : null;
-            var cardFill = _mica?.Card ?? Brush(t.Color.GroupBackground);
-            var primary = _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextPrimary);
-            var secondary = _mica?.TextSecondary ?? Color.FromArgb(0xCC, primary.R, primary.G, primary.B);
+            _fluent = OnBackdrop ? FluentPalette.For(darkTheme) : null;
+            var cardFill = _fluent?.Card ?? Brush(t.Color.GroupBackground);
+            var primary = _fluent?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextPrimary);
+            var secondary = _fluent?.TextSecondary ?? Color.FromArgb(0xCC, primary.R, primary.G, primary.B);
             var bb = ThemeManager.ParseColor(t.Color.BarBackground);
-            var divider = _mica?.Divider ?? Brush(Color.FromArgb(160, bb.R, bb.G, bb.B));
-            var track = _mica?.BarTrack ?? Brush(t.Color.BarBackground);
+            var divider = _fluent?.Divider ?? Brush(Color.FromArgb(160, bb.R, bb.G, bb.B));
+            var track = _fluent?.BarTrack ?? Brush(t.Color.BarBackground);
 
             // pass 2: draw
             Reset(W, height);
             if (hasTitle)
-                Place(Text(title, t.Font.Title, false, _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextTitle)), titleRect, HorizontalAlignment.Left, VerticalAlignment.Center);
+                Place(Text(title, t.Font.Title, false, _fluent?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextTitle)), titleRect, HorizontalAlignment.Left, VerticalAlignment.Center);
             foreach (double dy in dividers) Box(new Rect(0, dy, W, 1), 0, divider);
             foreach (var (rect, g) in headers)
                 Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group * 1.12, true, primary), rect, HorizontalAlignment.Left, VerticalAlignment.Center);
             foreach (var c in cards)
             {
                 var card = Box(c, radius, cardFill);
-                if (_mica != null) { card.BorderBrush = _mica.CardStroke; card.BorderThickness = new Thickness(1); }
+                if (_fluent != null) { card.BorderBrush = _fluent.CardStroke; card.BorderThickness = new Thickness(1); }
             }
             bool narrow = W < 240 * s;
             foreach (var g in groups)

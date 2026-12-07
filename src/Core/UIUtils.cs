@@ -26,12 +26,12 @@ namespace WinMonitor.Core
             lock (_poolLock) _stringPool.Clear();
         }
 
-        /// <summary>Colour for a metric state: value text (ValueSafe/Warn/Crit) or bar (BarLow/Mid/High).</summary>
+        /// <summary>Colour for a metric state: value text (ValueSafe/Warn/Crit) or bar (ValueSafe/BarMid/BarHigh).</summary>
         public static Color GetStateColor(int state, Theme t, bool isValueText = true)
         {
             if (state == MetricUtils.STATE_CRIT) return ThemeManager.ParseColor(isValueText ? t.Color.ValueCrit : t.Color.BarHigh);
             if (state == MetricUtils.STATE_WARN) return ThemeManager.ParseColor(isValueText ? t.Color.ValueWarn : t.Color.BarMid);
-            return ThemeManager.ParseColor(t.Color.ValueSafe);   // LiteMonitor uses ValueSafe for safe bars too
+            return ThemeManager.ParseColor(t.Color.ValueSafe);   // normal bars use the value colour
         }
     }
 }

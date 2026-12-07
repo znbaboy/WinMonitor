@@ -9,8 +9,7 @@ namespace WinMonitor
     public enum MetricRenderStyle
     {
         StandardBar, 
-        TwoColumn,   
-        TextOnly     
+        TwoColumn
     }
 
     public class MetricItem

@@ -17,23 +17,6 @@ namespace WinMonitor.Core
         private static string Dir => ThemeManager.ThemeDir;
 
         /// <summary>
-        /// All theme files
-        /// </summary>
-        public static List<string> ListThemes()
-        {
-            if (!Directory.Exists(Dir))
-                Directory.CreateDirectory(Dir);
-
-            var list = new List<string>();
-
-            foreach (var f in Directory.GetFiles(Dir, "*.json"))
-                list.Add(Path.GetFileNameWithoutExtension(f));
-
-            list.Sort();
-            return list;
-        }
-
-        /// <summary>
         /// Loads a theme file
         /// </summary>
         public static Theme LoadTheme(string name)
@@ -89,23 +72,6 @@ namespace WinMonitor.Core
                 File.Copy(template, path);
             else
                 File.WriteAllText(path, "{}");
-        }
-
-        /// <summary>
-        /// Duplicates a theme
-        /// </summary>
-        public static void DuplicateTheme(string src, string dst)
-        {
-            string srcPath = Path.Combine(Dir, src + ".json");
-            string dstPath = Path.Combine(Dir, dst + ".json");
-
-            if (!File.Exists(srcPath))
-                throw new FileNotFoundException("Source theme missing: " + src);
-
-            if (File.Exists(dstPath))
-                throw new Exception("Target theme already exists: " + dst);
-
-            File.Copy(srcPath, dstPath);
         }
 
         /// <summary>

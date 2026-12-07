@@ -184,14 +184,6 @@ namespace WinMonitor.UI
 
         public void ApplyAutoStart() => AutoStart.Set(Cfg.AutoStart);
 
-        public void ApplyAll()
-        {
-            ApplyWindowAttributes();
-            ApplyThemeAndLayout();
-            ApplyMonitorLayout();
-            ApplyVisibility();
-        }
-
         private void HandleDoubleClick()
         {
             switch (Cfg.MainFormDoubleClickAction)

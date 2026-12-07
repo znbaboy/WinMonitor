@@ -103,17 +103,6 @@ namespace WinMonitor.UI
             catch { }
         }
 
-        /// <summary>Dark title bar for the normal windows.</summary>
-        public static void SetDarkTitleBar(IntPtr h, bool dark)
-        {
-            try
-            {
-                int v = dark ? 1 : 0;
-                DwmSetWindowAttribute(h, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref v, 4);
-            }
-            catch { }
-        }
-
         // ---------------- monitors ----------------
         public sealed record Screen(string DeviceName, RECT Bounds, RECT WorkArea);
 

@@ -53,8 +53,6 @@ namespace WinMonitor.Services.Halo
             }
         }
 
-        public static void PollNow() => Wake.Set();
-
         /// <summary>What each provider saw on its last poll, for troubleshooting a device.</summary>
         public static string Report()
         {

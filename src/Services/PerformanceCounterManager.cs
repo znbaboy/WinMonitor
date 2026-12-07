@@ -21,7 +21,6 @@ namespace WinMonitor.Services
         private PerformanceCounter? _diskReadCounter; // disk read speed (all disks)
         private PerformanceCounter? _diskWriteCounter; // disk write speed (all disks)
         private PerformanceCounter? _diskActiveCounter; // disk active time (%)
-        private PerformanceCounter? _uptimeCounter; // system uptime
 
         // --- SMB counters (to leave out local network traffic) ---
         // SMB Client Shares is often missing; Redirector and Server are lower-level and reliable:
@@ -89,9 +88,6 @@ namespace WinMonitor.Services
                     _diskWriteCounter = CreateCounter("PhysicalDisk", "Disk Write Bytes/sec", "_Total");
                     _diskActiveCounter = CreateCounter("PhysicalDisk", "% Disk Time", "_Total"); // Task Manager's disk %
 
-                    // System: uptime
-                    _uptimeCounter = CreateCounter("System", "System Up Time");
-
                     // SMB (local network traffic)
                     // Client: Read/Write Bytes/sec
                     _smbClientReadCounter = CreateCounter("SMB Client Shares", "Read Bytes/sec", "_Total");
@@ -115,7 +111,6 @@ namespace WinMonitor.Services
                     SafeRead(_diskReadCounter);
                     SafeRead(_diskWriteCounter);
                     SafeRead(_diskActiveCounter);
-                    SafeRead(_uptimeCounter);
                     
                     SafeRead(_smbClientReadCounter);
                     SafeRead(_smbClientWriteCounter);
@@ -248,7 +243,6 @@ namespace WinMonitor.Services
         public float? GetDiskRead() => SafeRead(_diskReadCounter);
         public float? GetDiskWrite() => SafeRead(_diskWriteCounter);
         public float? GetDiskActive() => SafeRead(_diskActiveCounter);
-        public float? GetUptime() => SafeRead(_uptimeCounter);
 
         /// <summary>
         /// Estimated SMB traffic since the last sample (with protocol overhead)
@@ -320,7 +314,6 @@ namespace WinMonitor.Services
             _diskReadCounter?.Dispose();
             _diskWriteCounter?.Dispose();
             _diskActiveCounter?.Dispose();
-            _uptimeCounter?.Dispose();
             
             // Dispose the SMB counters
             _smbClientReadCounter?.Dispose();

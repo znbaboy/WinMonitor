@@ -123,7 +123,7 @@ namespace WinMonitor.UI
             AppWindow.Resize(new SizeInt32(w, h));
         }
 
-        private PanelBackdrop? _mica;
+        private PanelBackdrop? _backdrop;
 
         /// <summary>Acrylic or Mica Alt (Settings > Panel > Background), or the see-through backdrop with the theme's own colour.</summary>
         public void ApplyBackdrop()
@@ -132,20 +132,20 @@ namespace WinMonitor.UI
             bool mica = (acrylic || _cfg.PanelBackdrop == "Mica") && PanelBackdrop.Supported(acrylic);
             if (mica)
             {
-                if (_mica == null || _mica.IsAcrylic != acrylic) { _mica = new PanelBackdrop(acrylic); SystemBackdrop = _mica; }
-                _mica.SetDark(ThemeManager.IsDark(_cfg.Skin));
+                if (_backdrop == null || _backdrop.IsAcrylic != acrylic) { _backdrop = new PanelBackdrop(acrylic); SystemBackdrop = _backdrop; }
+                _backdrop.SetDark(ThemeManager.IsDark(_cfg.Skin));
             }
-            else if (_mica != null || SystemBackdrop == null)
+            else if (_backdrop != null || SystemBackdrop == null)
             {
-                _mica = null;
+                _backdrop = null;
                 SystemBackdrop = new TransparentBackdrop();
             }
-            View.OnMica = mica;
+            View.OnBackdrop = mica;
             Corners();
         }
 
-        // Mica fills the whole window, so Windows rounds it; the see-through panel draws its own corners
-        private void Corners() => Native.SetCorners(Hwnd, _mica != null ? 2 : 1);
+        // Acrylic / Mica fill the whole window, so Windows rounds it; the see-through panel draws its own corners
+        private void Corners() => Native.SetCorners(Hwnd, _backdrop != null ? 2 : 1);
 
         public void ApplyAttributes()
         {
@@ -356,11 +356,5 @@ namespace WinMonitor.UI
             get { var b = Native.Bounds(Hwnd); return (b.Left + b.Width / 2, b.Top + b.Height / 2); }
         }
 
-        public void CenterOn((int X, int Y) c)
-        {
-            var b = Native.Bounds(Hwnd);
-            Native.Move(Hwnd, c.X - b.Width / 2, c.Y - b.Height / 2);
-            SavePosition();
-        }
     }
 }

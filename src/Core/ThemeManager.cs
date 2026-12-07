@@ -9,55 +9,23 @@ using System.Text.Json.Serialization;
 namespace WinMonitor.Core
 {
     /// <summary>
-    /// Layout values:
-    /// - width:            panel width (replaced by Settings.PanelWidth)
-    /// - rowHeight:        row height
-    /// - padding:          space around the content
-    /// - cornerRadius:     panel corner radius
-    /// - groupRadius:      group corner radius
-    /// - groupPadding:     space inside a group
-    /// - groupSpacing:     space between groups
-    /// - groupBottom:      extra space under a group
-    /// - itemGap:          space between rows
-    /// - groupTitleOffset: group title position
+    /// Layout values a theme still controls. The panel's spacing is fixed by its design
+    /// (Settings > Panel has Width, Row padding and Scale).
+    /// - width:        panel width (replaced at runtime by Settings.PanelWidth)
+    /// - cornerRadius: panel corner radius on a solid background
     /// </summary>
     public class LayoutConfig
     {
-        public int Width { get; set; } = 240; // set at runtime from Settings.PanelWidth
+        public int Width { get; set; } = 240;          // set at runtime from Settings.PanelWidth
         public float LayoutScale { get; set; } = 1.0f; // set at runtime from the scale settings
-        public int RowHeight { get; set; } = 40;
-        public int Padding { get; set; } = 12;
-
         public int CornerRadius { get; set; } = 12;
-        public int GroupRadius { get; set; } = 10;
-
-        public int GroupPadding { get; set; } = 8;
-        public int GroupSpacing { get; set; } = 30;
-        public int GroupBottom { get; set; } = 0;
-
-        public int ItemGap { get; set; } = 6;
-        public int GroupTitleOffset { get; set; } = 6;
-
-        
 
         public void Scale(float s)
         {
-            if (s <= 0f || Math.Abs(s - 1f) < 0.01f)
-                return;
-
+            if (s <= 0f || Math.Abs(s - 1f) < 0.01f) return;
             Width = (int)(Width * s);
-            RowHeight = (int)(RowHeight * s);
-            Padding = (int)(Padding * s);
             CornerRadius = (int)(CornerRadius * s);
-            GroupRadius = (int)(GroupRadius * s);
-            GroupPadding = (int)(GroupPadding * s);
-            GroupSpacing = (int)(GroupSpacing * s);
-            GroupBottom = (int)(GroupBottom * s);
-            GroupTitleOffset = (int)(GroupTitleOffset * s);
-            ItemGap = (int)(ItemGap * s);
         }
-
-
     }
 
     /// <summary>
@@ -105,16 +73,15 @@ namespace WinMonitor.Core
     /// <summary>
     /// Colours
     /// - Background / GroupBackground
-    /// - TextTitle / TextGroup / TextPrimary
+    /// - TextTitle / TextPrimary
     /// - ValueSafe / ValueWarn / ValueCrit
-    /// - BarBackground / BarLow / BarMid / BarHigh
+    /// - BarBackground / BarMid / BarHigh
     /// </summary>
     public class ColorConfig
     {
         public string Background { get; set; } = "#202225";
 
         public string TextTitle { get; set; } = "#FFFFFF";
-        public string TextGroup { get; set; } = "#B0B0B0";
         public string TextPrimary { get; set; } = "#EAEAEA";
 
         public string ValueSafe { get; set; } = "#66FF99";
@@ -122,7 +89,6 @@ namespace WinMonitor.Core
         public string ValueCrit { get; set; } = "#FF6666";
 
         public string BarBackground { get; set; } = "#1C1C1C";
-        public string BarLow { get; set; } = "#00C853";
         public string BarMid { get; set; } = "#FFAB00";
         public string BarHigh { get; set; } = "#D50000";
 
@@ -262,8 +228,7 @@ namespace WinMonitor.Core
             Version = 3,
             Layout = new LayoutConfig
             {
-                Width = 240, LayoutScale = 1, RowHeight = 38, Padding = 8, CornerRadius = 10, GroupRadius = 8, GroupPadding = 12,
-                GroupSpacing = 30, GroupBottom = 0, ItemGap = 4, GroupTitleOffset = 6,
+                Width = 240, LayoutScale = 1, CornerRadius = 10,
             },
             Font = new FontConfig
             {
@@ -279,9 +244,9 @@ namespace WinMonitor.Core
             t.Color = new ColorConfig
             {
                 Background = "#202020", GroupBackground = "#2B2B2B",
-                TextTitle = "#FFFFFF", TextGroup = "#C5C5C5", TextPrimary = "#FFFFFF",
+                TextTitle = "#FFFFFF", TextPrimary = "#FFFFFF",
                 ValueSafe = "#FFFFFF", ValueWarn = "#FCE100", ValueCrit = "#FF99A4",
-                BarBackground = "#454545", BarLow = "#60CDFF", BarMid = "#FCE100", BarHigh = "#FF99A4",
+                BarBackground = "#454545", BarMid = "#FCE100", BarHigh = "#FF99A4",
             };
             return t;
         }
@@ -293,9 +258,9 @@ namespace WinMonitor.Core
             t.Color = new ColorConfig
             {
                 Background = "#F3F3F3", GroupBackground = "#FFFFFF",
-                TextTitle = "#1A1A1A", TextGroup = "#5D5D5D", TextPrimary = "#1A1A1A",
+                TextTitle = "#1A1A1A", TextPrimary = "#1A1A1A",
                 ValueSafe = "#1A1A1A", ValueWarn = "#9D5D00", ValueCrit = "#C42B1C",
-                BarBackground = "#D9D9D9", BarLow = "#005FB8", BarMid = "#9D5D00", BarHigh = "#C42B1C",
+                BarBackground = "#D9D9D9", BarMid = "#9D5D00", BarHigh = "#C42B1C",
             };
             return t;
         }

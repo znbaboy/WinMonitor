@@ -66,9 +66,13 @@ Optional: the [PawnIO](https://github.com/namazso/PawnIO.Setup) driver for CPU t
 
 ## Build
 
+Windows:
+
 ```powershell
 msbuild WinMonitor.csproj /restore /t:Publish /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:PublishDir=publish\WinMonitor\
 ```
+
+Linux (.NET 8 SDK): `./build.sh` writes `publish/WinMonitor.exe` and a zip. It uses `tools/linux/` in place of two Windows-only SDK tools; refresh `tools/linux/WinMonitor.pri` from a Windows build after updating the WinUI or toolkit packages.
 
 ## Credits
 

@@ -454,11 +454,5 @@ namespace WinMonitor.Core
             return pct > 1.0 ? 1.0 : pct;
         }
         
-        // =========================================================
-        // 5. Conversions
-        // =========================================================
-        public static int ParseInt(string s) => int.TryParse(new string(s?.Where(c => char.IsDigit(c) || c == '-').ToArray()), out int v) ? v : 0;
-        public static double ParseDouble(string s) => double.TryParse(new string(s?.Where(c => char.IsDigit(c) || c == '.' || c == '-').ToArray()), out double v) ? v : 0;
-        public static string ToStr(double v, string format = "F1") => v.ToString(format);
     }
 }

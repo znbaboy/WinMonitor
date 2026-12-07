@@ -189,28 +189,5 @@ namespace WinMonitor.Core
             return (0, 0);
         }
 
-        // Deletes one day
-        public static void RemoveRecord(string dateKey)
-        {
-            bool changed;
-            lock (_dataLock)
-            {
-                Data.History ??= new Dictionary<string, DailyRecord>();
-                changed = Data.History.Remove(dateKey);
-            }
-
-            if (changed) Save(); // save straight away
-        }
-
-        // Deletes all history
-        public static void ClearHistory()
-        {
-            lock (_dataLock)
-            {
-                Data.History ??= new Dictionary<string, DailyRecord>();
-                Data.History.Clear();
-            }
-            Save();
-        }
     }
 }

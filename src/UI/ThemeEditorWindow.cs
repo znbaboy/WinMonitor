@@ -111,14 +111,6 @@ namespace WinMonitor.UI
                     : "Changes show on the panel straight away. Save writes them to the theme file; closing without saving drops them."),
                 Ui.Section("Layout"),
                 Num("Corner radius", L.CornerRadius, v => L.CornerRadius = v),
-                Num("Row height", L.RowHeight, v => L.RowHeight = v),
-                Num("Padding", L.Padding, v => L.Padding = v),
-                Num("Group corner radius", L.GroupRadius, v => L.GroupRadius = v),
-                Num("Group padding", L.GroupPadding, v => L.GroupPadding = v),
-                Num("Group spacing", L.GroupSpacing, v => L.GroupSpacing = v),
-                Num("Group bottom space", L.GroupBottom, v => L.GroupBottom = v),
-                Num("Item gap", L.ItemGap, v => L.ItemGap = v),
-                Num("Group title offset", L.GroupTitleOffset, v => L.GroupTitleOffset = v),
 
                 Ui.Section("Fonts"),
                 Ui.Row("Font", FontBox(F.Family, v => F.Family = v)),
@@ -133,13 +125,11 @@ namespace WinMonitor.UI
                 ColorRow("Background", C.Background, v => C.Background = v),
                 ColorRow("Group background", C.GroupBackground, v => C.GroupBackground = v),
                 ColorRow("Title text", C.TextTitle, v => C.TextTitle = v),
-                ColorRow("Group title text", C.TextGroup, v => C.TextGroup = v),
                 ColorRow("Text", C.TextPrimary, v => C.TextPrimary = v),
                 ColorRow("Value: safe", C.ValueSafe, v => C.ValueSafe = v),
                 ColorRow("Value: warning", C.ValueWarn, v => C.ValueWarn = v),
                 ColorRow("Value: critical", C.ValueCrit, v => C.ValueCrit = v),
                 ColorRow("Bar background", C.BarBackground, v => C.BarBackground = v),
-                ColorRow("Bar: low", C.BarLow, v => C.BarLow = v),
                 ColorRow("Bar: medium", C.BarMid, v => C.BarMid = v),
                 ColorRow("Bar: high", C.BarHigh, v => C.BarHigh = v)
             );

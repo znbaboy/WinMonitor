@@ -217,7 +217,7 @@ namespace WinMonitor.UI
             int radius = (int)(5 * s);
             int headerH = (int)(24 * s);
             int sectionTop = (int)(8 * s);
-            int sectionBottom = (int)(Math.Clamp(Settings.Load().CategorySpacing, 0, 200) * s);   // Settings > Panel
+            int sectionBottom = (int)(8 * s);       // space under a category before the divider
             int vPad = (int)(Math.Clamp(Settings.Load().RowPadding, 0, 40) * s);   // space above and below a row's content (Settings > Panel)
             int barRowH = vPad * 2 + (int)(28 * s), textRowH = vPad * 2 + (int)(20 * s), twoRowH = vPad * 2 + (int)(36 * s);
             int barH = Math.Max(3, (int)(4 * s));

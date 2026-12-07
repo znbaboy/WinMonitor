@@ -15,7 +15,6 @@ namespace WinMonitor
         public bool MonochromeEmoji { get; set; } = false;
         public bool MicaBackground { get; set; } = true;           // build 25-27 setting, moved into PanelBackdrop on load
         public string PanelBackdrop { get; set; } = "Acrylic";     // Acrylic (like Quick Settings), Mica (Mica Alt) or Solid
-        public int CategorySpacing { get; set; } = 8;              // px between category cards (before scaling)
         public int RowPadding { get; set; } = 4;                   // px above and below each row's content (before scaling)
         public int LayoutVersion { get; set; } = 0;                // one-time moves of rows between categories         // category emojis drawn in the text colour
         public bool ColorClockSpeeds { get; set; } = true;         // 1.0.x setting, moved into UncoloredKinds on load

@@ -218,9 +218,8 @@ namespace WinMonitor.UI
             int headerH = (int)(30 * s);
             int sectionTop = (int)(12 * s);
             int sectionBottom = (int)(Math.Clamp(Settings.Load().CategorySpacing, 0, 200) * s);   // Settings > Panel
-            int barRowH = (int)(52 * s), textRowH = (int)(38 * s), twoRowH = (int)(50 * s);
+            int barRowH = (int)(46 * s), textRowH = (int)(38 * s), twoRowH = (int)(50 * s);
             int barH = Math.Max(3, (int)(4 * s));
-            int valueW = (int)(84 * s);
             int cardW = W - pad * 2;
             bool hasTitle = showTitle && !string.IsNullOrEmpty(title);
 
@@ -273,9 +272,11 @@ namespace WinMonitor.UI
                         cards.Add(new Rect(pad, y, cardW, h));
                         if (withBar)
                         {
+                            // name and value share the top line; the bar runs the full card width under them,
+                            // so it stays long even on a narrow panel
                             var label = new Rect(pad + cardPad, y + 4 * s, cardW - cardPad * 2, 24 * s);
-                            var value = new Rect(pad + cardW - cardPad - valueW, y + 24 * s, valueW, 24 * s);
-                            var bar = new Rect(pad + cardPad, y + 36 * s - barH / 2.0, Math.Max(0, cardW - cardPad * 2 - valueW - 8 * s), barH);
+                            var value = label;
+                            var bar = new Rect(pad + cardPad, y + 33 * s - barH / 2.0, Math.Max(0, cardW - cardPad * 2), barH);
                             itemRects[it] = (label, value, bar);
                         }
                         else
@@ -308,7 +309,7 @@ namespace WinMonitor.UI
                 Place(Text(title, t.Font.Title, false, _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextTitle)), titleRect, HorizontalAlignment.Left, VerticalAlignment.Center);
             foreach (int dy in dividers) Box(new Rect(0, dy, W, 1), 0, divider);
             foreach (var (rect, g) in headers)
-                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group * 1.25, true, primary), rect, HorizontalAlignment.Left, VerticalAlignment.Center);
+                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group * 1.12, true, primary), rect, HorizontalAlignment.Left, VerticalAlignment.Center);
             foreach (var c in cards)
             {
                 var card = Box(c, radius, cardFill);

@@ -5,3 +5,4 @@ publish/
 .vs/
 settings.json*
 *.log
+*.zip

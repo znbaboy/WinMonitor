@@ -68,4 +68,19 @@
     <None Remove="tests\**" />
   </ItemGroup>
 
+  <!-- Building on Linux: the Windows-only manifest tool is replaced by tools/linux/mt.py, and the resource
+       index (control styles, settings cards) comes prebuilt from tools/linux/WinMonitor.pri because makepri.exe
+       only runs on Windows. Refresh that file from a Windows build whenever the WinUI or toolkit packages change. -->
+  <PropertyGroup Condition="'$(OS)' != 'Windows_NT'">
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+    <ManifestTool>$(MSBuildProjectDirectory)/tools/linux/mt.py</ManifestTool>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="tools\**" />
+    <Content Remove="tools\**" />
+  </ItemGroup>
+  <Target Name="LinuxPrebuiltPri" AfterTargets="Build" Condition="'$(OS)' != 'Windows_NT'">
+    <Copy SourceFiles="tools/linux/WinMonitor.pri" DestinationFiles="$(OutDir)$(TargetName).pri" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

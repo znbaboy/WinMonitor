@@ -211,14 +211,14 @@ namespace WinMonitor.UI
             var L = t.Layout;
             float s = L.LayoutScale <= 0 ? 1f : L.LayoutScale;
             int W = L.Width;
-            int pad = (int)(12 * s);                // cards inset from the panel edge
-            int cardPad = (int)(12 * s);            // text inset inside a card
-            int cardGap = (int)(4 * s);
-            int radius = (int)(6 * s);
-            int headerH = (int)(30 * s);
-            int sectionTop = (int)(12 * s);
+            int pad = (int)(8 * s);                 // cards inset from the panel edge
+            int cardPad = (int)(10 * s);            // text inset inside a card
+            int cardGap = (int)(3 * s);
+            int radius = (int)(5 * s);
+            int headerH = (int)(24 * s);
+            int sectionTop = (int)(8 * s);
             int sectionBottom = (int)(Math.Clamp(Settings.Load().CategorySpacing, 0, 200) * s);   // Settings > Panel
-            int barRowH = (int)(46 * s), textRowH = (int)(38 * s), twoRowH = (int)(50 * s);
+            int barRowH = (int)(36 * s), textRowH = (int)(28 * s), twoRowH = (int)(42 * s);   // compact rows
             int barH = Math.Max(3, (int)(4 * s));
             int cardW = W - pad * 2;
             bool hasTitle = showTitle && !string.IsNullOrEmpty(title);
@@ -257,7 +257,7 @@ namespace WinMonitor.UI
                             var it = g.Items[i + c];
                             it.Style = MetricRenderStyle.TwoColumn;
                             double cx = pad + colW * c;
-                            itemRects[it] = (new Rect(cx, y + 6 * s, colW, 20 * s), new Rect(cx, y + 24 * s, colW, 22 * s), Rect.Empty);
+                            itemRects[it] = (new Rect(cx, y + 4 * s, colW, 18 * s), new Rect(cx, y + 20 * s, colW, 20 * s), Rect.Empty);
                         }
                         y += twoRowH + cardGap;
                     }
@@ -274,9 +274,9 @@ namespace WinMonitor.UI
                         {
                             // name and value share the top line; the bar runs the full card width under them,
                             // so it stays long even on a narrow panel
-                            var label = new Rect(pad + cardPad, y + 4 * s, cardW - cardPad * 2, 24 * s);
+                            var label = new Rect(pad + cardPad, y + 3 * s, cardW - cardPad * 2, 20 * s);
                             var value = label;
-                            var bar = new Rect(pad + cardPad, y + 33 * s - barH / 2.0, Math.Max(0, cardW - cardPad * 2), barH);
+                            var bar = new Rect(pad + cardPad, y + 27 * s - barH / 2.0, Math.Max(0, cardW - cardPad * 2), barH);
                             itemRects[it] = (label, value, bar);
                         }
                         else

@@ -244,7 +244,11 @@ namespace WinMonitor.UI
             }
 
             var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
-            var groupBg = OnMica ? new SolidColorBrush(Color.FromArgb(0x70, gb.R, gb.G, gb.B)) : Brush(t.Color.GroupBackground);   // translucent cards on Mica
+            // on Mica, cards are a light wash over the backdrop like Windows 11 card surfaces
+            // (white 7% in dark themes, white 70% in light ones), so they read lighter than the panel, not darker
+            bool darkTheme = (gb.R + gb.G + gb.B) / 3 < 128;
+            var groupBg = OnMica ? new SolidColorBrush(darkTheme ? Color.FromArgb(0x12, 255, 255, 255) : Color.FromArgb(0xB3, 255, 255, 255))
+                                 : Brush(t.Color.GroupBackground);
             var primary = ThemeManager.ParseColor(t.Color.TextPrimary);
             var labelColor = Color.FromArgb(0xCC, primary.R, primary.G, primary.B);   // names a step quieter than values
             var barBg = Brush(t.Color.BarBackground);

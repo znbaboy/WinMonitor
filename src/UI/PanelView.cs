@@ -210,30 +210,30 @@ namespace WinMonitor.UI
             var t = T;
             var L = t.Layout;
             float s = L.LayoutScale <= 0 ? 1f : L.LayoutScale;
-            int W = L.Width;
-            int pad = (int)(8 * s);                 // cards inset from the panel edge
-            int cardPad = (int)(10 * s);            // text inset inside a card
-            int cardGap = (int)(3 * s);
-            int radius = (int)(5 * s);
-            int headerH = (int)(24 * s);
-            int sectionTop = (int)(8 * s);
-            int sectionBottom = (int)(8 * s);       // space under a category before the divider
-            int vPad = (int)(Math.Clamp(Settings.Load().RowPadding, 0, 40) * s);   // space above and below a row's content (Settings > Panel)
-            int barRowH = vPad * 2 + (int)(28 * s), textRowH = vPad * 2 + (int)(20 * s), twoRowH = vPad * 2 + (int)(36 * s);
-            int barH = Math.Max(3, (int)(4 * s));
-            int cardW = W - pad * 2;
+            double W = Settings.Load().PanelWidth * Settings.Load().UIScale;   // exact, decimals kept
+            double pad = 8 * s;                 // cards inset from the panel edge
+            double cardPad = 10 * s;            // text inset inside a card
+            double cardGap = 3 * s;
+            double radius = 5 * s;
+            double headerH = 24 * s;
+            double sectionTop = 8 * s;
+            double sectionBottom = 8 * s;       // space under a category before the divider
+            double vPad = Math.Clamp(Settings.Load().RowPadding, 0, 40) * s;   // space above and below a row's content (Settings > Panel)
+            double barRowH = vPad * 2 + 28 * s, textRowH = vPad * 2 + 20 * s, twoRowH = vPad * 2 + 36 * s;
+            double barH = Math.Max(3, 4 * s);
+            double cardW = W - pad * 2;
             bool hasTitle = showTitle && !string.IsNullOrEmpty(title);
 
-            int y = (int)(4 * s);
+            double y = 4 * s;
             var titleRect = Rect.Empty;
             if (hasTitle)
             {
                 titleRect = new Rect(pad + 4 * s, y + 8 * s, cardW, LineH(t.Font.Title) + 4 * s);
-                y += (int)(titleRect.Height + 12 * s);
+                y += titleRect.Height + 12 * s;
             }
 
             // pass 1: layout
-            var dividers = new List<int>();
+            var dividers = new List<double>();
             var headers = new List<(Rect rect, GroupLayoutInfo g)>();
             var cards = new List<Rect>();
             var itemRects = new Dictionary<MetricItem, (Rect label, Rect value, Rect bar)>();
@@ -269,7 +269,7 @@ namespace WinMonitor.UI
                     {
                         it.Style = MetricRenderStyle.StandardBar;
                         bool withBar = it.BoundConfig == null || (it.BoundConfig.ShowBar && it.BoundConfig.HasBar);
-                        int h = withBar ? barRowH : textRowH;
+                        double h = withBar ? barRowH : textRowH;
                         cards.Add(new Rect(pad, y, cardW, h));
                         if (withBar)
                         {
@@ -289,9 +289,9 @@ namespace WinMonitor.UI
                     }
                 }
                 y -= cardGap;
-                y += Math.Max((int)(4 * s), sectionBottom);
+                y += Math.Max(4 * s, sectionBottom);
             }
-            int height = y + (int)(4 * s);
+            double height = Math.Ceiling(y + 4 * s);
 
             // colours: Windows 11 Fluent tokens on Mica / Acrylic, the theme's own colours on a solid panel
             var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
@@ -308,7 +308,7 @@ namespace WinMonitor.UI
             Reset(W, height);
             if (hasTitle)
                 Place(Text(title, t.Font.Title, false, _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextTitle)), titleRect, HorizontalAlignment.Left, VerticalAlignment.Center);
-            foreach (int dy in dividers) Box(new Rect(0, dy, W, 1), 0, divider);
+            foreach (double dy in dividers) Box(new Rect(0, dy, W, 1), 0, divider);
             foreach (var (rect, g) in headers)
                 Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group * 1.12, true, primary), rect, HorizontalAlignment.Left, VerticalAlignment.Center);
             foreach (var c in cards)

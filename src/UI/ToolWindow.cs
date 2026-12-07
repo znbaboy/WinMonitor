@@ -179,7 +179,7 @@ namespace WinMonitor.UI
             return t;
         }
 
-        public static NumberBox Number(double value, double min, double max, Action<double> changed, double step = 1)
+        public static NumberBox Number(double value, double min, double max, Action<double> changed, double step = 1, bool decimals = false)
         {
             var n = new NumberBox
             {
@@ -190,14 +190,14 @@ namespace WinMonitor.UI
                 LargeChange = step * 10,
                 SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Hidden,
                 Width = 130,
-                // decimals allowed: shown with up to 2 places, nothing after the point for whole numbers
+                // whole numbers, or up to 2 decimal places where a box allows them
                 NumberFormatter = new Windows.Globalization.NumberFormatting.DecimalFormatter
                 {
                     FractionDigits = 0,
                     IsGrouped = false,
                     NumberRounder = new Windows.Globalization.NumberFormatting.IncrementNumberRounder
                     {
-                        Increment = 0.01,
+                        Increment = decimals ? 0.01 : 1,
                         RoundingAlgorithm = Windows.Globalization.NumberFormatting.RoundingAlgorithm.RoundHalfUp,
                     },
                 },
@@ -211,10 +211,10 @@ namespace WinMonitor.UI
         }
 
         /// <summary>A number box with a unit after it.</summary>
-        public static FrameworkElement NumberUnit(double value, double min, double max, string unit, Action<double> changed, double step = 1)
+        public static FrameworkElement NumberUnit(double value, double min, double max, string unit, Action<double> changed, double step = 1, bool decimals = false)
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            p.Children.Add(Number(value, min, max, changed, step));
+            p.Children.Add(Number(value, min, max, changed, step, decimals));
             p.Children.Add(new TextBlock { Text = unit, VerticalAlignment = VerticalAlignment.Center, MinWidth = 36, Foreground = Res("TextFillColorSecondaryBrush") });
             return p;
         }

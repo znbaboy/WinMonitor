@@ -123,15 +123,16 @@ namespace WinMonitor.UI
             AppWindow.Resize(new SizeInt32(w, h));
         }
 
-        private MicaAltBackdrop? _mica;
+        private PanelBackdrop? _mica;
 
-        /// <summary>Mica Alt (Settings > Panel) or the see-through backdrop with the theme's own colour.</summary>
+        /// <summary>Acrylic or Mica Alt (Settings > Panel > Background), or the see-through backdrop with the theme's own colour.</summary>
         public void ApplyBackdrop()
         {
-            bool mica = _cfg.MicaBackground && MicaController.IsSupported();
+            bool acrylic = _cfg.PanelBackdrop == "Acrylic";
+            bool mica = (acrylic || _cfg.PanelBackdrop == "Mica") && PanelBackdrop.Supported(acrylic);
             if (mica)
             {
-                if (_mica == null) { _mica = new MicaAltBackdrop(); SystemBackdrop = _mica; }
+                if (_mica == null || _mica.IsAcrylic != acrylic) { _mica = new PanelBackdrop(acrylic); SystemBackdrop = _mica; }
                 _mica.SetDark(ThemeManager.IsDark(_cfg.Skin));
             }
             else if (_mica != null || SystemBackdrop == null)

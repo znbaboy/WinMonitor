@@ -200,172 +200,152 @@ namespace WinMonitor.UI
         }
 
         // ------------------------------------------------------------------ vertical panel
-        /// <summary>Lays out and draws the panel. Returns its size in DIPs.</summary>
+        /// <summary>
+        /// Lays out and draws the panel in the Windows 11 Quick Settings style: one surface, a section per
+        /// category (bold name, full-width divider between sections), each row its own rounded card with the
+        /// name on top and a slider-like bar with the value beside it. Returns the size in DIPs.
+        /// </summary>
         public Size BuildVertical(List<GroupLayoutInfo> groups, bool showTitle, string title)
         {
             var t = T;
             var L = t.Layout;
             float s = L.LayoutScale <= 0 ? 1f : L.LayoutScale;
-
-            int innerPad = Math.Max((int)(12 * s), L.GroupPadding), innerPadTotal = innerPad * 2;
-            int barMinH = (int)(4 * s);
-            int x = L.Padding - 1;   // LiteMonitor's visual compensation
-            int y = L.Padding;
-            int w = L.Width - L.Padding * 2;
-            int rowH = L.RowHeight;
-            // clean layout: the category name inside its card, then rows of text with a thin bar right under
-            int textH = (int)(rowH * 0.50);                         // a row's text line
-            int barH = Math.Max((int)(3 * s), (int)(rowH * 0.11));  // thin bar under the text
-            int barGap = Math.Max(2, (int)(3 * s));
-            int rowGap = Math.Max(4, (int)(rowH * 0.24));           // the same gap after every row
-            int groupLineH = LineH(t.Font.Group);
-            int headerGap = (int)(7 * s);                           // space above and below the divider
-            int headerH = groupLineH + headerGap * 2 + 1;           // category name, divider, then the rows
-            int cardGap = (int)(Math.Clamp(Settings.Load().CategorySpacing, 0, 200) * s) + L.GroupBottom;   // Settings > Panel
+            int W = L.Width;
+            int pad = (int)(12 * s);                // cards inset from the panel edge
+            int cardPad = (int)(12 * s);            // text inset inside a card
+            int cardGap = (int)(4 * s);
+            int radius = (int)(6 * s);
+            int headerH = (int)(30 * s);
+            int sectionTop = (int)(12 * s);
+            int sectionBottom = (int)(Math.Clamp(Settings.Load().CategorySpacing, 0, 200) * s);   // Settings > Panel
+            int barRowH = (int)(52 * s), textRowH = (int)(38 * s), twoRowH = (int)(50 * s);
+            int barH = Math.Max(3, (int)(4 * s));
+            int valueW = (int)(84 * s);
+            int cardW = W - pad * 2;
             bool hasTitle = showTitle && !string.IsNullOrEmpty(title);
 
-            if (hasTitle) y += rowH + L.Padding;
-
-            // pass 1: layout
-            var groupRects = new List<Rect>();
-            var itemRects = new Dictionary<MetricItem, (Rect label, Rect value, Rect bar, Rect bounds)>();
-            for (int idx = 0; idx < groups.Count; idx++)
-            {
-                var g = groups[idx];
-                bool twoCol = g.GroupName is "NET" or "DISK" or "DATA";
-                int gp = L.GroupPadding;
-                int itemY = y + gp + headerH;
-                if (twoCol) itemY += L.ItemGap / 2;
-                int startY = itemY;
-                var buffer = new List<MetricItem>();
-                int lastGap = 0;
-
-                void Flush()
-                {
-                    if (buffer.Count == 0) return;
-                    int colW = w / 2;
-                    for (int i = 0; i < buffer.Count; i++)
-                    {
-                        var it = buffer[i];
-                        it.Style = MetricRenderStyle.TwoColumn;
-                        int ix = i == 0 ? x : x + colW;
-                        int half = rowH / 2;
-                        itemRects[it] = (new Rect(ix, itemY, colW, half), new Rect(ix, itemY + half, colW, rowH - half), Rect.Empty, new Rect(ix, itemY, colW, rowH));
-                    }
-                    itemY += rowH + L.ItemGap;
-                    buffer.Clear();
-                }
-
-                foreach (var it in g.Items)
-                {
-                    if (twoCol)
-                    {
-                        buffer.Add(it);
-                        if (buffer.Count >= 2) Flush();
-                    }
-                    else
-                    {
-                        // text line, then the bar hugging it; every row is followed by the same gap,
-                        // so rows with and without a bar space out evenly
-                        Flush();
-                        it.Style = MetricRenderStyle.StandardBar;
-                        bool withBar = it.BoundConfig == null || (it.BoundConfig.ShowBar && it.BoundConfig.HasBar);
-                        int h = withBar ? textH + barGap + barH : textH;
-                        var top = new Rect(x + innerPad, itemY, w - innerPadTotal, textH);
-                        var bar = withBar ? new Rect(top.X, itemY + textH + barGap, top.Width, barH) : Rect.Empty;
-                        itemRects[it] = (top, top, bar, new Rect(x, itemY, w, h));
-                        itemY += h + rowGap;
-                        lastGap = rowGap;
-                    }
-                }
-                Flush();
-
-                int content = itemY - startY;
-                if (!twoCol && content > 0) content -= lastGap;
-                int groupH = gp * 2 + headerH + content;
-                groupRects.Add(new Rect(x, y, w, groupH));
-                y += idx < groups.Count - 1 ? groupH + cardGap : groupH;
-            }
-            int height = y + L.Padding;
-
-            // pass 2: draw
-            Reset(L.Width, height);
+            int y = (int)(4 * s);
+            var titleRect = Rect.Empty;
             if (hasTitle)
             {
-                var tr = new Rect(L.Padding, L.Padding, L.Width - L.Padding * 2, LineH(t.Font.Title) + (int)(4 * s));
-                Place(Text(title, t.Font.Title, false, ThemeManager.ParseColor(t.Color.TextTitle)), tr, HorizontalAlignment.Left, VerticalAlignment.Center);
+                titleRect = new Rect(pad + 4 * s, y + 8 * s, cardW, LineH(t.Font.Title) + 4 * s);
+                y += (int)(titleRect.Height + 12 * s);
             }
 
-            var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
-            bool darkTheme = (gb.R + gb.G + gb.B) / 3 < 128;
-            _mica = OnMica ? MicaPalette.For(darkTheme) : null;
-            var groupBg = _mica?.Card ?? Brush(t.Color.GroupBackground);
-            var primary = _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextPrimary);
-            var labelColor = _mica?.TextSecondary ?? Color.FromArgb(0xCC, primary.R, primary.G, primary.B);   // names a step quieter than values
-            var barBg = _mica?.BarTrack ?? Brush(t.Color.BarBackground);
-            bool narrow = L.Width < 240 * s;
+            // pass 1: layout
+            var dividers = new List<int>();
+            var headers = new List<(Rect rect, GroupLayoutInfo g)>();
+            var cards = new List<Rect>();
+            var itemRects = new Dictionary<MetricItem, (Rect label, Rect value, Rect bar)>();
             for (int gi = 0; gi < groups.Count; gi++)
             {
                 var g = groups[gi];
-                var gr = groupRects[gi];
-                var card = Box(gr, L.GroupRadius, groupBg);
-                if (_mica != null) { card.BorderBrush = _mica.CardStroke; card.BorderThickness = new Thickness(1); }
+                if (gi > 0 || hasTitle) { dividers.Add(y); y += 1; }
+                y += sectionTop;
+                headers.Add((new Rect(pad + 4 * s, y, cardW, headerH), g));
+                y += headerH;
 
-                int gp = L.GroupPadding;
-                var rt = new Rect(gr.X + innerPad, gr.Y + gp, Math.Max(0, gr.Width - innerPadTotal), groupLineH);
-                var div = ThemeManager.ParseColor(t.Color.BarBackground);   // hairline under the category name
-                Box(new Rect(rt.X, rt.Y + groupLineH + headerGap, rt.Width, 1), 0, _mica?.Divider ?? Brush(Color.FromArgb(160, div.R, div.G, div.B)));
-                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group, false, _mica?.TextSecondary ?? ThemeManager.ParseColor(t.Color.TextGroup)),
-                      rt, HorizontalAlignment.Left, VerticalAlignment.Center);
-
-                for (int i = 0; i < g.Items.Count; i++)
+                bool twoCol = g.GroupName is "NET" or "DISK" or "DATA";
+                if (twoCol)
                 {
-                    var it = g.Items[i];
+                    for (int i = 0; i < g.Items.Count; i += 2)
+                    {
+                        int n = Math.Min(2, g.Items.Count - i);
+                        cards.Add(new Rect(pad, y, cardW, twoRowH));
+                        double colW = (double)cardW / n;
+                        for (int c = 0; c < n; c++)
+                        {
+                            var it = g.Items[i + c];
+                            it.Style = MetricRenderStyle.TwoColumn;
+                            double cx = pad + colW * c;
+                            itemRects[it] = (new Rect(cx, y + 6 * s, colW, 20 * s), new Rect(cx, y + 24 * s, colW, 22 * s), Rect.Empty);
+                        }
+                        y += twoRowH + cardGap;
+                    }
+                }
+                else
+                {
+                    foreach (var it in g.Items)
+                    {
+                        it.Style = MetricRenderStyle.StandardBar;
+                        bool withBar = it.BoundConfig == null || (it.BoundConfig.ShowBar && it.BoundConfig.HasBar);
+                        int h = withBar ? barRowH : textRowH;
+                        cards.Add(new Rect(pad, y, cardW, h));
+                        if (withBar)
+                        {
+                            var label = new Rect(pad + cardPad, y + 4 * s, cardW - cardPad * 2, 24 * s);
+                            var value = new Rect(pad + cardW - cardPad - valueW, y + 24 * s, valueW, 24 * s);
+                            var bar = new Rect(pad + cardPad, y + 36 * s - barH / 2.0, Math.Max(0, cardW - cardPad * 2 - valueW - 8 * s), barH);
+                            itemRects[it] = (label, value, bar);
+                        }
+                        else
+                        {
+                            var line = new Rect(pad + cardPad, y, cardW - cardPad * 2, h);
+                            itemRects[it] = (line, line, Rect.Empty);
+                        }
+                        y += h + cardGap;
+                    }
+                }
+                y -= cardGap;
+                y += Math.Max((int)(4 * s), sectionBottom);
+            }
+            int height = y + (int)(4 * s);
+
+            // colours: Windows 11 Fluent tokens on Mica / Acrylic, the theme's own colours on a solid panel
+            var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
+            bool darkTheme = (gb.R + gb.G + gb.B) / 3 < 128;
+            _mica = OnMica ? MicaPalette.For(darkTheme) : null;
+            var cardFill = _mica?.Card ?? Brush(t.Color.GroupBackground);
+            var primary = _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextPrimary);
+            var secondary = _mica?.TextSecondary ?? Color.FromArgb(0xCC, primary.R, primary.G, primary.B);
+            var bb = ThemeManager.ParseColor(t.Color.BarBackground);
+            var divider = _mica?.Divider ?? Brush(Color.FromArgb(160, bb.R, bb.G, bb.B));
+            var track = _mica?.BarTrack ?? Brush(t.Color.BarBackground);
+
+            // pass 2: draw
+            Reset(W, height);
+            if (hasTitle)
+                Place(Text(title, t.Font.Title, false, _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextTitle)), titleRect, HorizontalAlignment.Left, VerticalAlignment.Center);
+            foreach (int dy in dividers) Box(new Rect(0, dy, W, 1), 0, divider);
+            foreach (var (rect, g) in headers)
+                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group * 1.25, true, primary), rect, HorizontalAlignment.Left, VerticalAlignment.Center);
+            foreach (var c in cards)
+            {
+                var card = Box(c, radius, cardFill);
+                if (_mica != null) { card.BorderBrush = _mica.CardStroke; card.BorderThickness = new Thickness(1); }
+            }
+            bool narrow = W < 240 * s;
+            foreach (var g in groups)
+                foreach (var it in g.Items)
+                {
                     if (!itemRects.TryGetValue(it, out var r)) continue;
                     var v = new ItemVisual { Style = it.Style };
                     string label = string.IsNullOrEmpty(it.Label) ? it.Key : it.Label;
                     var stateColor = it.GetTextColor(t);
-
-                    switch (it.Style)
+                    if (it.Style == MetricRenderStyle.TwoColumn)
                     {
-                        case MetricRenderStyle.TwoColumn:
-                            v.Label = Text(label, t.Font.Item, false, labelColor);
-                            v.Value = Text(it.GetFormattedText(narrow), t.Font.Value, true, stateColor);
-                            Place(v.Label, r.label, HorizontalAlignment.Center, VerticalAlignment.Top);
-                            Place(v.Value, r.value, HorizontalAlignment.Center, VerticalAlignment.Bottom);
-                            break;
-
-                        case MetricRenderStyle.TextOnly:
-                            v.Label = Text(label, t.Font.Item, false, primary);
-                            v.Value = Text(it.GetFormattedText(false), t.Font.Item, false, stateColor);
-                            Place(v.Label, r.label, HorizontalAlignment.Left, VerticalAlignment.Center);
-                            Place(v.Value, r.value, HorizontalAlignment.Right, VerticalAlignment.Center);
-                            if (i < g.Items.Count - 1)   // divider line, except under the last row
-                            {
-                                var bb = ThemeManager.ParseColor(t.Color.BarBackground);
-                                Box(new Rect(r.bounds.X + 5, r.bounds.Y + r.bounds.Height - 1, Math.Max(0, r.bounds.Width - 10), 1), 0,
-                                    Brush(Color.FromArgb(100, bb.R, bb.G, bb.B)));
-                            }
-                            break;
-
-                        default:
-                            v.Label = Text(label, t.Font.Item, false, labelColor);
-                            v.Value = Text(it.GetFormattedText(false), t.Font.Value, true, stateColor);
-                            Place(v.Label, r.label, HorizontalAlignment.Left, VerticalAlignment.Center);
-                            Place(v.Value, r.value, HorizontalAlignment.Right, VerticalAlignment.Center);
-                            if (!r.bar.IsEmpty && r.bar.Width > 0 && r.bar.Height > 0)
-                            {
-                                Box(r.bar, r.bar.Height / 2, barBg);
-                                v.BarWidth = r.bar.Width;
-                                v.BarFill = Box(new Rect(r.bar.X, r.bar.Y, 0, r.bar.Height), r.bar.Height / 2, BarBrush(it.CachedColorState, t));
-                            }
-                            break;
+                        v.Label = Text(label, t.Font.Item, false, secondary);
+                        v.Value = Text(it.GetFormattedText(narrow), t.Font.Value, true, stateColor);
+                        Place(v.Label, r.label, HorizontalAlignment.Center, VerticalAlignment.Center);
+                        Place(v.Value, r.value, HorizontalAlignment.Center, VerticalAlignment.Center);
+                    }
+                    else
+                    {
+                        v.Label = Text(label, t.Font.Item, false, primary);
+                        v.Value = Text(it.GetFormattedText(false), t.Font.Value, true, stateColor);
+                        Place(v.Label, r.label, HorizontalAlignment.Left, VerticalAlignment.Center);
+                        Place(v.Value, r.value, HorizontalAlignment.Right, VerticalAlignment.Center);
+                        if (!r.bar.IsEmpty && r.bar.Width > 0)
+                        {
+                            Box(r.bar, r.bar.Height / 2, track);
+                            v.BarWidth = r.bar.Width;
+                            v.BarFill = Box(new Rect(r.bar.X, r.bar.Y, 0, r.bar.Height), r.bar.Height / 2, BarBrush(it.CachedColorState, t));
+                        }
                     }
                     _visuals[it] = v;
                 }
-            }
             Update();
-            return new Size(L.Width, height);
+            return new Size(W, height);
         }
 
         // ------------------------------------------------------------------ per-tick update

@@ -15,7 +15,7 @@ namespace WinMonitor
         public bool MonochromeEmoji { get; set; } = false;
         public bool MicaBackground { get; set; } = true;           // build 25-27 setting, moved into PanelBackdrop on load
         public string PanelBackdrop { get; set; } = "Acrylic";     // Acrylic (like Quick Settings), Mica (Mica Alt) or Solid
-        public int RowPadding { get; set; } = 4;                   // px above and below each row's content (before scaling)
+        public double RowPadding { get; set; } = 4;                   // px above and below each row's content (before scaling)
         public int LayoutVersion { get; set; } = 0;                // one-time moves of rows between categories         // category emojis drawn in the text colour
         public bool ColorClockSpeeds { get; set; } = true;         // 1.0.x setting, moved into UncoloredKinds on load
         public List<string> UncoloredKinds { get; set; } = new();  // kinds of values that never turn yellow / red
@@ -31,7 +31,7 @@ namespace WinMonitor
         public double Opacity { get; set; } = 0.85;
         public bool ClickThrough { get; set; } = false;
         public bool ClampToScreen { get; set; } = true;
-        public int PanelWidth { get; set; } = 240;
+        public double PanelWidth { get; set; } = 240;
         public double UIScale { get; set; } = 1.0;
 
         // ====== Hardware ======
@@ -86,8 +86,8 @@ namespace WinMonitor
         public bool MaxLimitTipShown { get; set; } = false;
         
         public bool AlertTempEnabled { get; set; } = true;
-        public int AlertTempThreshold { get; set; } = 80;
-        public int AlertDiskTempThreshold { get; set; } = 70;   // disks have their own limit
+        public double AlertTempThreshold { get; set; } = 80;
+        public double AlertDiskTempThreshold { get; set; } = 70;   // disks have their own limit
 
         
         public ThresholdsSet Thresholds { get; set; } = new ThresholdsSet();
@@ -113,12 +113,12 @@ namespace WinMonitor
         public bool ShowTitle { get; set; } = true;
 
         // seconds between wireless device battery checks
-        public int HaloPollSeconds { get; set; } = 20;
+        public double HaloPollSeconds { get; set; } = 20;
         public bool HaloPsBluetoothFullMode { get; set; } = false;   // Halo's "PlayStation over Bluetooth: full mode"
 
         // low battery alert for wireless devices (like the temperature alert)
         public bool AlertBatteryEnabled { get; set; } = true;
-        public int AlertBatteryThreshold { get; set; } = 20;
+        public double AlertBatteryThreshold { get; set; } = 20;
         public List<MonitorItemConfig> MonitorItems { get; set; } = new List<MonitorItemConfig>();
 
         // Blocks every save (used while resetting, so nothing writes the old settings back)

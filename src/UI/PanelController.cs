@@ -40,7 +40,7 @@ namespace WinMonitor.UI
             _mon = new HardwareMonitor(cfg);
 
             // the battery poller follows the live settings, so a change applies within 2 s
-            Services.Halo.HaloEngine.IntervalProvider = () => Settings.Load().HaloPollSeconds;
+            Services.Halo.HaloEngine.IntervalProvider = () => (int)Math.Round(Settings.Load().HaloPollSeconds);   // whole seconds
             Services.Halo.PlayStationProvider.SwitchBluetooth = () => Settings.Load().HaloPsBluetoothFullMode;
 
             _timer = window.DispatcherQueue.CreateTimer();
@@ -193,7 +193,7 @@ namespace WinMonitor.UI
         // red at or below the alert level, yellow within 10% above it
         private int HaloState(HaloDevice d)
         {
-            int low = _cfg.AlertBatteryThreshold;
+            double low = _cfg.AlertBatteryThreshold;
             return d.Charging ? 0 : d.Level <= low ? 2 : d.Level <= low + 10 ? 1 : 0;
         }
 
@@ -211,7 +211,7 @@ namespace WinMonitor.UI
         private void CheckBatteryAlert()
         {
             if (!_cfg.AlertBatteryEnabled) { _batteryAlerted.Clear(); return; }
-            int low = _cfg.AlertBatteryThreshold;
+            double low = _cfg.AlertBatteryThreshold;
             var lowDevices = new List<(string Name, string Level)>();
             foreach (var d in HaloBatteryService.Connected())
             {
@@ -237,19 +237,19 @@ namespace WinMonitor.UI
             if (!_cfg.AlertTempEnabled) { _overheatStart.Clear(); return; }
             if ((DateTime.Now - _cfg.LastAlertTime).TotalMinutes < 3) return;
 
-            int limit = _cfg.AlertTempThreshold;
-            int diskLimit = _cfg.AlertDiskTempThreshold;
+            double limit = _cfg.AlertTempThreshold;
+            double diskLimit = _cfg.AlertDiskTempThreshold;
             string title = LanguageManager.T("Menu.AlertTemp");
             var lines = new List<string>();
 
-            void Check(string key, int threshold, string suffix = "")
+            void Check(string key, double threshold, string suffix = "")
             {
                 float? val = _mon.Get(key);
                 if (val.HasValue && val.Value >= threshold)
                 {
                     if (!_overheatStart.ContainsKey(key)) _overheatStart[key] = DateTime.Now;
                     if ((DateTime.Now - _overheatStart[key]).TotalSeconds >= 5)   // hot for 5 s, not a spike
-                        lines.Add($"{LanguageManager.T("Short." + key)}: \U0001F525{val:F0}°C (limit {threshold}°C)");
+                        lines.Add($"{LanguageManager.T("Short." + key)}: \U0001F525{val:F0}°C (limit {threshold:0.##}°C)");
                 }
                 else _overheatStart.Remove(key);
             }

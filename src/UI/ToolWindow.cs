@@ -190,7 +190,17 @@ namespace WinMonitor.UI
                 LargeChange = step * 10,
                 SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Hidden,
                 Width = 130,
-                NumberFormatter = new Windows.Globalization.NumberFormatting.DecimalFormatter { FractionDigits = 0, IsGrouped = false },
+                // decimals allowed: shown with up to 2 places, nothing after the point for whole numbers
+                NumberFormatter = new Windows.Globalization.NumberFormatting.DecimalFormatter
+                {
+                    FractionDigits = 0,
+                    IsGrouped = false,
+                    NumberRounder = new Windows.Globalization.NumberFormatting.IncrementNumberRounder
+                    {
+                        Increment = 0.01,
+                        RoundingAlgorithm = Windows.Globalization.NumberFormatting.RoundingAlgorithm.RoundHalfUp,
+                    },
+                },
             };
             n.ValueChanged += (_, e) =>
             {

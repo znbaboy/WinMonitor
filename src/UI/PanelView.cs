@@ -115,8 +115,61 @@ namespace WinMonitor.UI
             _canvas.Children.Add(cell);
         }
 
-        /// <summary>Drawn over Mica Alt: no panel fill, translucent cards.</summary>
+        /// <summary>Drawn over Mica Alt: no panel fill, Windows 11 card surfaces and colours.</summary>
         public bool OnMica { get; set; }
+        private MicaPalette? _mica;
+
+        // safe bars use the Windows accent colour on Mica; warning and critical keep the theme's yellow and red
+        private SolidColorBrush BarBrush(int state, Theme t) =>
+            _mica != null && state == MetricUtils.STATE_SAFE ? _mica.Accent : Brush(UIUtils.GetStateColor(state, t, false));
+
+        /// <summary>Windows 11 Fluent colours for content on Mica (card fill and stroke, text, dividers, bar track, accent).</summary>
+        private sealed class MicaPalette
+        {
+            public SolidColorBrush Card = null!, CardStroke = null!, Divider = null!, BarTrack = null!, Accent = null!;
+            public Color TextPrimary, TextSecondary;
+            private static MicaPalette? _dark, _light;
+
+            public static MicaPalette For(bool dark)
+            {
+                var cached = dark ? _dark : _light;
+                var accent = AccentColor(dark);
+                if (cached != null && cached.Accent.Color == accent) return cached;
+                var p = dark
+                    ? new MicaPalette
+                    {
+                        Card = new SolidColorBrush(Color.FromArgb(0x0D, 255, 255, 255)),
+                        CardStroke = new SolidColorBrush(Color.FromArgb(0x19, 0, 0, 0)),
+                        Divider = new SolidColorBrush(Color.FromArgb(0x15, 255, 255, 255)),
+                        BarTrack = new SolidColorBrush(Color.FromArgb(0x29, 255, 255, 255)),
+                        TextPrimary = Color.FromArgb(0xFF, 255, 255, 255),
+                        TextSecondary = Color.FromArgb(0xC8, 255, 255, 255),
+                    }
+                    : new MicaPalette
+                    {
+                        Card = new SolidColorBrush(Color.FromArgb(0xB3, 255, 255, 255)),
+                        CardStroke = new SolidColorBrush(Color.FromArgb(0x0F, 0, 0, 0)),
+                        Divider = new SolidColorBrush(Color.FromArgb(0x0F, 0, 0, 0)),
+                        BarTrack = new SolidColorBrush(Color.FromArgb(0x24, 0, 0, 0)),
+                        TextPrimary = Color.FromArgb(0xE4, 0, 0, 0),
+                        TextSecondary = Color.FromArgb(0x9E, 0, 0, 0),
+                    };
+                p.Accent = new SolidColorBrush(accent);
+                if (dark) _dark = p; else _light = p;
+                return p;
+            }
+
+            // the accent shade Windows uses for filled controls: lighter on dark, darker on light
+            private static Color AccentColor(bool dark)
+            {
+                try
+                {
+                    var ui = new Windows.UI.ViewManagement.UISettings();
+                    return ui.GetColorValue(dark ? Windows.UI.ViewManagement.UIColorType.AccentLight2 : Windows.UI.ViewManagement.UIColorType.AccentDark1);
+                }
+                catch { return dark ? Color.FromArgb(255, 0x60, 0xCD, 0xFF) : Color.FromArgb(255, 0x00, 0x5F, 0xB8); }
+            }
+        }
 
         private Border Box(Rect r, double radius, SolidColorBrush fill)
         {
@@ -244,26 +297,25 @@ namespace WinMonitor.UI
             }
 
             var gb = ThemeManager.ParseColor(t.Color.GroupBackground);
-            // on Mica, cards are a light wash over the backdrop like Windows 11 card surfaces
-            // (white 7% in dark themes, white 70% in light ones), so they read lighter than the panel, not darker
             bool darkTheme = (gb.R + gb.G + gb.B) / 3 < 128;
-            var groupBg = OnMica ? new SolidColorBrush(darkTheme ? Color.FromArgb(0x12, 255, 255, 255) : Color.FromArgb(0xB3, 255, 255, 255))
-                                 : Brush(t.Color.GroupBackground);
-            var primary = ThemeManager.ParseColor(t.Color.TextPrimary);
-            var labelColor = Color.FromArgb(0xCC, primary.R, primary.G, primary.B);   // names a step quieter than values
-            var barBg = Brush(t.Color.BarBackground);
+            _mica = OnMica ? MicaPalette.For(darkTheme) : null;
+            var groupBg = _mica?.Card ?? Brush(t.Color.GroupBackground);
+            var primary = _mica?.TextPrimary ?? ThemeManager.ParseColor(t.Color.TextPrimary);
+            var labelColor = _mica?.TextSecondary ?? Color.FromArgb(0xCC, primary.R, primary.G, primary.B);   // names a step quieter than values
+            var barBg = _mica?.BarTrack ?? Brush(t.Color.BarBackground);
             bool narrow = L.Width < 240 * s;
             for (int gi = 0; gi < groups.Count; gi++)
             {
                 var g = groups[gi];
                 var gr = groupRects[gi];
-                Box(gr, L.GroupRadius, groupBg);
+                var card = Box(gr, L.GroupRadius, groupBg);
+                if (_mica != null) { card.BorderBrush = _mica.CardStroke; card.BorderThickness = new Thickness(1); }
 
                 int gp = L.GroupPadding;
                 var rt = new Rect(gr.X + innerPad, gr.Y + gp, Math.Max(0, gr.Width - innerPadTotal), groupLineH);
                 var div = ThemeManager.ParseColor(t.Color.BarBackground);   // hairline under the category name
-                Box(new Rect(rt.X, rt.Y + groupLineH + headerGap, rt.Width, 1), 0, Brush(Color.FromArgb(160, div.R, div.G, div.B)));
-                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group, false, ThemeManager.ParseColor(t.Color.TextGroup)),
+                Box(new Rect(rt.X, rt.Y + groupLineH + headerGap, rt.Width, 1), 0, _mica?.Divider ?? Brush(Color.FromArgb(160, div.R, div.G, div.B)));
+                Place(Text(string.IsNullOrEmpty(g.Label) ? g.GroupName : g.Label, t.Font.Group, false, _mica?.TextSecondary ?? ThemeManager.ParseColor(t.Color.TextGroup)),
                       rt, HorizontalAlignment.Left, VerticalAlignment.Center);
 
                 for (int i = 0; i < g.Items.Count; i++)
@@ -277,7 +329,7 @@ namespace WinMonitor.UI
                     switch (it.Style)
                     {
                         case MetricRenderStyle.TwoColumn:
-                            v.Label = Text(label, t.Font.Item, false, primary);
+                            v.Label = Text(label, t.Font.Item, false, labelColor);
                             v.Value = Text(it.GetFormattedText(narrow), t.Font.Value, true, stateColor);
                             Place(v.Label, r.label, HorizontalAlignment.Center, VerticalAlignment.Top);
                             Place(v.Value, r.value, HorizontalAlignment.Center, VerticalAlignment.Bottom);
@@ -305,7 +357,7 @@ namespace WinMonitor.UI
                             {
                                 Box(r.bar, r.bar.Height / 2, barBg);
                                 v.BarWidth = r.bar.Width;
-                                v.BarFill = Box(new Rect(r.bar.X, r.bar.Y, 0, r.bar.Height), r.bar.Height / 2, Brush(UIUtils.GetStateColor(it.CachedColorState, t, false)));
+                                v.BarFill = Box(new Rect(r.bar.X, r.bar.Y, 0, r.bar.Height), r.bar.Height / 2, BarBrush(it.CachedColorState, t));
                             }
                             break;
                     }
@@ -338,7 +390,7 @@ namespace WinMonitor.UI
                     if (w < 1 && pct > 0) w = 1;
                     v.BarFill.Width = Math.Max(0, w);
                     v.BarFill.CornerRadius = new CornerRadius(Math.Min(v.BarFill.Height / 2, w / 2));
-                    var bb = Brush(UIUtils.GetStateColor(it.CachedColorState, t, false));
+                    var bb = BarBrush(it.CachedColorState, t);
                     if (!ReferenceEquals(v.BarFill.Background, bb)) v.BarFill.Background = bb;
                 }
             }

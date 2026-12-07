@@ -41,6 +41,9 @@ namespace WinMonitor.UI
             var clear = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
             _nav.Resources["NavigationViewDefaultPaneBackground"] = clear;
             _nav.Resources["NavigationViewExpandedPaneBackground"] = clear;
+            // pages sit straight on Mica Alt too (no raised layer), cards carry the content
+            _nav.Resources["NavigationViewContentBackground"] = clear;
+            _nav.Resources["NavigationViewContentGridBorderBrush"] = clear;
             void Add(string key, string text, string glyph, Func<UIElement> page)
             {
                 _pages[key] = page;
